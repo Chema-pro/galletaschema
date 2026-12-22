@@ -1,1 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galletas Chema</title>
+  <meta name="theme-color" content="#C8762E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF8EE',
+            dough: '#F6E4C8',
+            choco: '#3E2114',
+            caramel: '#C8762E',
+            berry: '#D64545',
+            mint: '#2E7D5B',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFF8EE;
+      color: #3E2114;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .retro-card {
+      background: #FFFDF9;
+      border: 3px solid #3E2114;
+      border-radius: 1.5rem;
+      box-shadow: 6px 6px 0px #3E2114;
+    }
+    .retro-btn {
+      border: 2.5px solid #3E2114;
+      box-shadow: 3px 3px 0px #3E2114;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .retro-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #3E2114;
+    }
+    .retro-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #3E2114;
+    }
+    .cookie-mascot {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease;
+    }
+    @keyframes cookieSquish {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(0.91, 0.94) rotate(-3deg); }
+      75% { transform: scale(1.04, 1.02) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .cookie-squish {
+      animation: cookieSquish 0.25s ease-out;
+    }
+    .crumb-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 9999px;
+      animation: crumbFly 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes crumbFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+    }
+    @keyframes popBadge {
+      0% { transform: scale(0.7) rotate(-6deg); opacity: 0; }
+      60% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .combo-pop {
+      animation: popBadge 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b-2 border-choco/15">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#inicio" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-caramel border-2 border-choco flex items-center justify-center shadow-[2px_2px_0px_#3E2114]">
+          <svg viewBox="0 0 40 40" class="w-7 h-7" aria-hidden="true">
+            <circle cx="20" cy="20" r="16" fill="#E3A55F" stroke="#3E2114" stroke-width="2.5"/>
+            <circle cx="14" cy="14" r="2.6" fill="#3E2114"/>
+            <circle cx="25" cy="15" r="2.2" fill="#3E2114"/>
+            <circle cx="19" cy="25" r="2.8" fill="#3E2114"/>
+            <circle cx="27" cy="24" r="2" fill="#3E2114"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-xl tracking-tight text-choco">Galletas Chema</span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-5 text-sm font-semibold">
+        <a href="#menu" class="hover:text-caramel transition">Menú</a>
+        <a href="#opiniones" class="hover:text-caramel transition">Opiniones</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="syncStatusBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-dough border border-choco/30 text-[11px] font-bold text-choco">
+          Local
+        </span>
+        <button type="button" id="soundToggleBtn" onclick="toggleSoundEffects()" aria-label="Sonidos" title="Activar/desactivar sonidos"
+          class="retro-btn px-3 py-2 rounded-full bg-cream text-choco font-display font-bold text-xs">
+          🔊
+        </button>
+        <button type="button" onclick="openCartModal()" class="retro-btn px-4 py-2 rounded-full bg-caramel text-cream font-display font-semibold text-sm flex items-center gap-2">
+          <span>🛒 Carrito</span>
+          <span id="cartCountBadge" class="bg-cream text-choco px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="inicio" class="flex-1">
+    <section class="max-w-6xl mx-auto px-4 pt-10 pb-12 grid md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-5">
+        <span id="heroBadge" class="inline-block px-4 py-1.5 rounded-full bg-dough border-2 border-choco font-display font-semibold text-xs uppercase tracking-wider">
+          Horneadas hoy mismo
+        </span>
+        <h1 id="heroTitle" class="font-display font-bold text-4xl sm:text-5xl leading-tight text-choco">
+          Las galletas más suaves y chocolatadas de la ciudad.
+        </h1>
+        <p id="heroSubtitle" class="text-base sm:text-lg text-choco/80 leading-relaxed">
+          Crujientes por fuera, suavecitas por dentro y cargadas de chispas de chocolate real. ¡Pide las tuyas antes de que se acaben!
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#menu" class="retro-btn px-6 py-3 rounded-full bg-choco text-cream font-display font-bold text-sm">
+            Ver sabores y precios
+          </a>
+          <a href="#opiniones" class="retro-btn px-6 py-3 rounded-full bg-cream text-choco font-display font-bold text-sm">
+            Ver opiniones
+          </a>
+        </div>
+      </div>
+
+      <!-- Galleta Interactiva -->
+      <div class="flex flex-col items-center justify-center">
+        <div class="retro-card p-6 sm:p-8 flex flex-col items-center gap-4 w-full max-w-sm bg-dough/60">
+          <div class="relative w-56 h-56 flex items-center justify-center">
+            <svg id="cookieMascotSvg" viewBox="0 0 220 220" class="w-56 h-56 cookie-mascot" onclick="biteCookieMascot(event)" aria-label="Galleta interactiva">
+              <defs>
+                <mask id="cookieBiteMask">
+                  <rect id="cookieMaskBase" x="0" y="0" width="220" height="220" fill="white" />
+                  <g id="cookieBitesGroup"></g>
+                </mask>
+              </defs>
+              <g id="cookieMaskedLayer" mask="url(#cookieBiteMask)">
+                <circle cx="110" cy="110" r="92" fill="#DC9852" stroke="#3E2114" stroke-width="6" />
+                <circle cx="110" cy="110" r="82" fill="#E8AE68" />
+                <circle cx="72" cy="70" r="10" fill="#3E2114" />
+                <circle cx="138" cy="64" r="11" fill="#3E2114" />
+                <circle cx="108" cy="108" r="12" fill="#3E2114" />
+                <circle cx="66" cy="130" r="9" fill="#3E2114" />
+                <circle cx="152" cy="126" r="10" fill="#3E2114" />
+                <circle cx="102" cy="158" r="11" fill="#3E2114" />
+                <circle cx="135" cy="155" r="7" fill="#5A301D" />
+                <circle cx="80" cy="100" r="6" fill="#5A301D" />
+                <circle cx="145" cy="95" r="6.5" fill="#5A301D" />
+                <circle cx="96" cy="58" r="4" fill="#F6E4C8" opacity="0.65" />
+                <circle cx="164" cy="108" r="4" fill="#F6E4C8" opacity="0.65" />
+              </g>
+            </svg>
+            <div id="cookieFinishedMsg" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-dough/95 rounded-2xl border-2 border-dashed border-choco/40">
+              <span class="text-3xl mb-1">😋</span>
+              <p class="font-display font-bold text-lg text-choco leading-snug">¡Te la acabaste!</p>
+              <p class="text-xs font-semibold text-choco/80 mt-1">¿Otra galleta más o pides una de verdad?</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 w-full justify-between">
+            <span id="biteHintText" class="text-xs font-semibold text-choco/75">¡Dale clic para darle una mordida!</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="biteComboBadge" class="hidden px-2 py-0.5 rounded-full bg-berry text-cream font-display font-bold text-[11px] border border-choco">0x</span>
+              <button type="button" onclick="resetCookieMascot()" class="px-3 py-1 rounded-full bg-cream border-2 border-choco text-xs font-bold hover:bg-white transition">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+          <!-- Barra divertida de galleta restante -->
+          <div class="w-full space-y-1">
+            <div class="flex justify-between text-[11px] font-bold text-choco/75">
+              <span>Galleta restante</span>
+              <span id="cookiePercentText">100%</span>
+            </div>
+            <div class="w-full h-3 bg-cream rounded-full border-2 border-choco overflow-hidden">
+              <div id="cookieProgressBar" class="h-full bg-caramel transition-all duration-200" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menú -->
+    <section id="menu" class="max-w-6xl mx-auto px-4 py-12">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-choco">Nuestro Menú</h2>
+        <p class="text-sm sm:text-base text-choco/75 mt-2">Elige tamaño y agrega tus favoritas al carrito.</p>
+      </div>
+      <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Opiniones -->
+    <section id="opiniones" class="max-w-6xl mx-auto px-4 py-12">
+      <div class="grid lg:grid-cols-5 gap-6 items-start">
+        <div class="lg:col-span-3 space-y-4">
+          <h2 class="font-display font-bold text-3xl text-choco">Lo que dicen nuestros clientes</h2>
+          <div id="reviewsList" class="space-y-4"></div>
+          <div id="reviewsToggleWrap" class="hidden pt-1">
+            <button type="button" id="reviewsToggleBtn" onclick="toggleShowAllReviews()" class="retro-btn px-5 py-2 rounded-full bg-cream text-choco font-display font-bold text-xs">
+              Ver más reseñas
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-2 retro-card p-6 space-y-4">
+          <h3 class="font-display font-bold text-xl text-choco">Deja tu opinión</h3>
+          <form onsubmit="submitReview(event)" class="space-y-3">
+            <input id="reviewName" type="text" required placeholder="Tu nombre" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+            <div id="reviewStarsInput" class="flex items-center gap-1 text-2xl">
+              <button type="button" onclick="setReviewRating(1)" data-star="1">⭐</button>
+              <button type="button" onclick="setReviewRating(2)" data-star="2">⭐</button>
+              <button type="button" onclick="setReviewRating(3)" data-star="3">⭐</button>
+              <button type="button" onclick="setReviewRating(4)" data-star="4">⭐</button>
+              <button type="button" onclick="setReviewRating(5)" data-star="5">⭐</button>
+            </div>
+            <textarea id="reviewComment" rows="3" required placeholder="¿Qué tal estuvieron tus galletas?" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm"></textarea>
+            <button type="submit" class="retro-btn w-full py-2.5 rounded-full bg-caramel text-cream font-display font-bold text-sm">
+              Publicar opinión
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer 100% limpio, sin botones ocultos ni panel -->
+  <footer class="border-t-2 border-choco/15 bg-cream py-6 px-4 text-center text-xs text-choco/75">
+    <span>© 2026 Galletas Chema — Hechas con cariño.</span>
+  </footer>
+
+  <!-- Modal Carrito -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
+    <div class="retro-card max-w-md w-full p-6 space-y-4 relative max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="closeCartModal()" class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-dough font-bold text-xs">✕</button>
+      <h3 class="font-display font-bold text-2xl">Tu carrito</h3>
+      <div id="cartItemsList" class="space-y-2 text-sm"></div>
+      <div class="border-t-2 border-choco/15 pt-3 flex justify-between font-display font-bold text-lg">
+        <span>Total</span><span id="cartTotal">$0</span>
+      </div>
+      <form onsubmit="sendOrder(event)" class="space-y-2.5">
+        <input id="orderCustomerName" type="text" required placeholder="Tu nombre" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+        <input id="orderCustomerContact" type="text" required placeholder="Tu teléfono o correo" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+        <!-- Opción Recoger o Envío -->
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <label class="flex items-center justify-center gap-1.5 py-2 rounded-xl border-2 border-choco/25 bg-cream cursor-pointer">
+            <input type="radio" name="deliveryType" value="recoger" checked onchange="toggleDeliveryAddress()" />
+            <span>🏪 Recoger</span>
+          </label>
+          <label class="flex items-center justify-center gap-1.5 py-2 rounded-xl border-2 border-choco/25 bg-cream cursor-pointer">
+            <input type="radio" name="deliveryType" value="envio" onchange="toggleDeliveryAddress()" />
+            <span>🛵 Envío</span>
+          </label>
+        </div>
+        <div id="deliveryAddressWrap" class="hidden">
+          <input id="orderDeliveryAddress" type="text" placeholder="Descripción breve del departamento o lugar" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+        </div>
+        <textarea id="orderNotes" rows="2" placeholder="Notas (ej. hora de entrega)" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm"></textarea>
+        <button type="submit" class="retro-btn w-full py-2.5 rounded-full bg-mint text-cream font-display font-bold text-sm">
+          Enviar pedido a Chema
+        </button>
+      </form>
+      <div id="orderFallbackBox" class="hidden bg-mint/15 border-2 border-mint/40 rounded-xl p-3 space-y-2 text-xs">
+        <p class="font-bold text-mint">✅ ¡Pedido enviado!</p>
+        <p class="font-semibold text-choco">🔔 Te notificaremos cuando esté tu pedido.</p>
+        <pre id="orderSummaryText" class="whitespace-pre-wrap font-sans"></pre>
+        <button type="button" onclick="copyOrderSummary()" class="w-full py-1.5 rounded-lg bg-choco text-cream font-bold">Copiar resumen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat IA Clientes -->
+  <button type="button" onclick="toggleClientChat()" class="retro-btn fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-caramel text-cream font-display font-bold text-sm">
+    💬 Chat IA
+  </button>
+  <div id="clientChatModal" class="hidden fixed bottom-20 right-4 left-4 sm:left-auto sm:w-80 z-50 retro-card p-4 space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-choco/15 pb-2">
+      <div>
+        <h4 class="font-display font-bold text-base">Chat Galletas Chema</h4>
+        <p class="text-[11px] text-choco/70">Respuestas al instante</p>
+      </div>
+      <button type="button" onclick="toggleClientChat()" class="px-2 py-0.5 rounded-full bg-dough font-bold text-xs">✕</button>
+    </div>
+    <div id="clientChatMessages" class="bg-white border-2 border-choco/15 rounded-xl p-2.5 h-56 overflow-y-auto space-y-2 text-xs"></div>
+    <form onsubmit="sendClientChat(event)" class="flex gap-2">
+      <input id="clientChatInput" type="text" required placeholder="Pregunta por sabores o precios..." class="flex-1 px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-xs" />
+      <button type="submit" class="retro-btn px-3.5 py-2 rounded-xl bg-mint text-cream font-display font-bold text-xs">Enviar</button>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-choco text-cream font-display font-semibold text-sm px-5 py-2.5 rounded-full border-2 border-dough shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__chemaCloud = { enabled: false, ready: false, db: null, ref: null, user: null, save: null, pull: null };
+
+    async function initCloudSync() {
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyAgJD6eHTZjRYDRSWiBlaMfAQYDN9_zrGY",
+          authDomain: "galletas-chema.firebaseapp.com",
+          projectId: "galletas-chema",
+          storageBucket: "galletas-chema.firebasestorage.app",
+          messagingSenderId: "586646863605",
+          appId: "1:586646863605:web:828a240c6427dd6f754fbc",
+          measurementId: "G-W24MNS05YE"
+        };
+        const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'galletas-chema';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        if (!auth.currentUser) return;
+
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'chema_galletas', 'main');
+        window.__chemaCloud = {
+          enabled: true,
+          ready: true,
+          db,
+          ref,
+          user: auth.currentUser,
+          save: async (payload) => {
+            if (!auth.currentUser) return;
+            await setDoc(ref, { ...payload, updatedAt: Date.now() }, { merge: true });
+          },
+          pull: async () => {
+            if (!auth.currentUser) return null;
+            const snap = await getDoc(ref);
+            return snap.exists() ? snap.data() : null;
+          },
+        };
+
+        const remoteInitial = await window.__chemaCloud.pull();
+        if (remoteInitial && typeof window.applyCloudState === 'function') {
+          window.applyCloudState(remoteInitial);
+        }
+        const badge = document.getElementById('syncStatusBadge');
+        if (badge) {
+          badge.textContent = 'Nube ON';
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-mint/15 border border-mint/40 text-[11px] font-bold text-mint';
+        }
+
+        onSnapshot(ref, (snap) => {
+          if (!snap.exists()) return;
+          if (typeof window.applyCloudState === 'function') {
+            window.applyCloudState(snap.data());
+          }
+        }, (err) => {
+          console.warn('Cloud onSnapshot error:', err);
+        });
+      } catch (e) {
+        console.warn('Cloud sync fallback to local:', e);
+      }
+    }
+
+    initCloudSync();
+  </script>
+
+  <script>
+    const STORAGE_KEY = 'chema_galletas_shared_v1';
+    const CHANNEL_NAME = 'chema_galletas_live_sync_v1';
+    const liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(CHANNEL_NAME) : null;
+    let soundEnabled = true;
+    let biteCombo = 0;
+    let comboResetTimer = null;
+    const DEFAULT_STATE = {
+      prices: { single: 35, box4: 130, box8: 250 },
+      texts: {
+        heroBadge: 'Horneadas hoy mismo',
+        heroTitle: 'Las galletas más suaves y chocolatadas de la ciudad.',
+        heroSubtitle: 'Crujientes por fuera, suavecitas por dentro y cargadas de chispas de chocolate real. ¡Pide las tuyas antes de que se acaben!',
+      },
+      products: [
+        { id: 'clasica', name: 'Clásica de Chispas', badge: 'Favorita', description: 'Nuestra receta original con mantequilla dorada y chispas de chocolate semiamargo.', chipColors: ['#3E2114', '#5A301D'], available: true },
+        { id: 'mms', name: 'Edición M&M\'s', badge: 'Popular', description: 'Masa suave de vainilla rellena de chispas de colores crujientes.', chipColors: ['#D64545', '#F4C430', '#2E7D5B', '#2563EB'], available: true },
+        { id: 'mixta', name: 'Caja Mixta Chema', badge: 'Para compartir', description: 'Combina nuestras clásicas de chispas y edición M&M\'s en una sola caja.', chipColors: ['#3E2114', '#D64545', '#F4C430'], available: true },
+      ],
+      reviews: [
+        { name: 'Valeria M.', rating: 5, comment: 'Están increíbles, llegan calientitas y súper suaves por dentro.' },
+        { name: 'Diego R.', rating: 5, comment: 'La de M&M\'s es mi favorita, siempre pido caja de 4.' },
+      ],
+      orders: [],
+      chatMessages: [
+        { sender: 'ai', text: '¡Hola! Soy el asistente de Galletas Chema 🍪 Pregúntame por sabores, precios o déjame tu petición.' },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...(parsed && typeof parsed === 'object' ? parsed : {}),
+          prices: { ...DEFAULT_STATE.prices, ...(parsed?.prices || {}) },
+          texts: { ...DEFAULT_STATE.texts, ...(parsed?.texts || {}) },
+          products: Array.isArray(parsed?.products) ? parsed.products : DEFAULT_STATE.products,
+          reviews: Array.isArray(parsed?.reviews) ? parsed.reviews : DEFAULT_STATE.reviews,
+          orders: Array.isArray(parsed?.orders) ? parsed.orders : DEFAULT_STATE.orders,
+          chatMessages: Array.isArray(parsed?.chatMessages) ? parsed.chatMessages : DEFAULT_STATE.chatMessages,
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    let _isApplyingCloud = false;
+    let cart = [];
+    let selectedSizes = {};
+    let currentRating = 5;
+    let bites = [];
+    let showAllReviews = false;
+    const CUSTOMER_MEMORY_KEY = 'chema_customer_memory_v1';
+
+    function mergeOrderLists(aList, bList) {
+      const map = new Map();
+      [...(Array.isArray(aList) ? aList : []), ...(Array.isArray(bList) ? bList : [])].forEach(o => {
+        if (!o) return;
+        const key = o.id || `${o.customer || ''}_${o.createdAt || ''}_${o.total || ''}`;
+        if (!map.has(key)) map.set(key, { id: key, ...o });
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = Number(String(a.id || '').replace('ord_', '')) || 0;
+        const tb = Number(String(b.id || '').replace('ord_', '')) || 0;
+        return tb - ta;
+      });
+    }
+
+    window.getLocalStateForCloud = function () {
+      ensureClientStateArrays();
+      return {
+        prices: state.prices,
+        texts: state.texts,
+        products: state.products,
+        reviews: state.reviews,
+        orders: state.orders,
+        chatMessages: state.chatMessages,
+      };
+    };
+
+    window.applyCloudState = function (remote) {
+      if (!remote || typeof remote !== 'object') return;
+      _isApplyingCloud = true;
+      try {
+        state = {
+          ...state,
+          prices: { ...state.prices, ...(remote.prices || {}) },
+          texts: { ...state.texts, ...(remote.texts || {}) },
+          products: Array.isArray(remote.products) ? remote.products : state.products,
+          reviews: Array.isArray(remote.reviews) ? remote.reviews : state.reviews,
+          orders: mergeOrderLists(remote.orders, state.orders),
+          chatMessages: Array.isArray(remote.chatMessages) ? remote.chatMessages : state.chatMessages,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applySiteTexts();
+        renderMenu();
+        renderReviews();
+        renderChatMessages();
+      } finally {
+        _isApplyingCloud = false;
+      }
+    };
+
+    function saveState() {
+      try {
+        ensureClientStateArrays();
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem('chema_galletas_orders_backup_v1', JSON.stringify(state.orders || []));
+        if (liveChannel) {
+          liveChannel.postMessage({ type: 'STATE_UPDATED', state: getLocalStateForCloud(), ts: Date.now() });
+        }
+        if (!_isApplyingCloud && window.__chemaCloud?.enabled && typeof window.__chemaCloud.save === 'function') {
+          window.__chemaCloud.save(window.getLocalStateForCloud()).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function saveCustomerMemory(name, contact, deliveryType, address) {
+      try {
+        localStorage.setItem(CUSTOMER_MEMORY_KEY, JSON.stringify({
+          name: name || '',
+          contact: contact || '',
+          deliveryType: deliveryType || 'recoger',
+          address: address || '',
+        }));
+      } catch (e) {}
+    }
+
+    function loadCustomerMemory() {
+      try {
+        const raw = localStorage.getItem(CUSTOMER_MEMORY_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function ensureClientStateArrays() {
+      if (!state || typeof state !== 'object') state = loadState();
+      if (!Array.isArray(state.products)) state.products = JSON.parse(JSON.stringify(DEFAULT_STATE.products));
+      if (!Array.isArray(state.reviews)) state.reviews = JSON.parse(JSON.stringify(DEFAULT_STATE.reviews));
+      if (!Array.isArray(state.orders)) state.orders = [];
+      if (!Array.isArray(state.chatMessages)) state.chatMessages = JSON.parse(JSON.stringify(DEFAULT_STATE.chatMessages));
+      if (!state.prices || typeof state.prices !== 'object') state.prices = { single: 35, box4: 130, box8: 250 };
+      if (!state.texts || typeof state.texts !== 'object') state.texts = JSON.parse(JSON.stringify(DEFAULT_STATE.texts));
+    }
+
+    function applySiteTexts() {
+      ensureClientStateArrays();
+      const badge = document.getElementById('heroBadge');
+      const title = document.getElementById('heroTitle');
+      const subtitle = document.getElementById('heroSubtitle');
+      if (badge) badge.textContent = state.texts.heroBadge || DEFAULT_STATE.texts.heroBadge;
+      if (title) title.textContent = state.texts.heroTitle || DEFAULT_STATE.texts.heroTitle;
+      if (subtitle) subtitle.textContent = state.texts.heroSubtitle || DEFAULT_STATE.texts.heroSubtitle;
+    }
+
+    function buildCookieIcon(colors) {
+      const c = Array.isArray(colors) && colors.length ? colors : ['#3E2114'];
+      const pts = [[34, 34], [62, 30], [50, 52], [30, 62], [68, 58], [46, 74]];
+      const chips = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i % 2 === 0 ? 6 : 5}" fill="${escapeHtml(c[i % c.length])}" />`).join('');
+      return `
+        <svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" fill="#E3A55F" stroke="#3E2114" stroke-width="4" />
+          ${chips}
+        </svg>
+      `;
+    }
+
+    function renderMenu() {
+      ensureClientStateArrays();
+      const grid = document.getElementById('menuGrid');
+      if (!grid) return;
+      const active = state.products.filter(p => p.available !== false);
+      if (!active.length) {
+        grid.innerHTML = '<p class="col-span-full text-center text-sm text-choco/70">Hoy no hay sabores activos. ¡Vuelve pronto!</p>';
+        return;
+      }
+      grid.innerHTML = active.map(p => {
+        const size = selectedSizes[p.id] || 'single';
+        const price = state.prices[size] || 35;
+        return `
+          <div class="retro-card p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-3 text-center">
+              <div class="flex justify-between items-center">
+                <span class="px-3 py-1 rounded-full bg-dough border border-choco text-[11px] font-bold uppercase">${escapeHtml(p.badge || 'Especial')}</span>
+                <span class="font-display font-bold text-xl text-caramel">$${price}</span>
+              </div>
+              <div class="py-2">${buildCookieIcon(p.chipColors)}</div>
+              <h3 class="font-display font-bold text-xl text-choco">${escapeHtml(p.name)}</h3>
+              <p class="text-xs text-choco/75 leading-relaxed">${escapeHtml(p.description || '')}</p>
+            </div>
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+                <button type="button" onclick="selectSize('${escapeHtml(p.id)}','single')" class="py-1.5 rounded-lg border-2 ${size === 'single' ? 'bg-choco text-cream border-choco' : 'bg-cream border-choco/25'}">1 pza</button>
+                <button type="button" onclick="selectSize('${escapeHtml(p.id)}','box4')" class="py-1.5 rounded-lg border-2 ${size === 'box4' ? 'bg-choco text-cream border-choco' : 'bg-cream border-choco/25'}">Caja 4</button>
+                <button type="button" onclick="selectSize('${escapeHtml(p.id)}','box8')" class="py-1.5 rounded-lg border-2 ${size === 'box8' ? 'bg-choco text-cream border-choco' : 'bg-cream border-choco/25'}">Caja 8</button>
+              </div>
+              <button type="button" onclick="addToCart('${escapeHtml(p.id)}')" class="retro-btn w-full py-2.5 rounded-full bg-caramel text-cream font-display font-bold text-sm">
+                Agregar al carrito
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderMenu();
+    }
+
+    function addToCart(productId) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      const size = selectedSizes[productId] || 'single';
+      const label = size === 'single' ? 'Individual' : size === 'box4' ? 'Caja 4' : 'Caja 8';
+      const price = state.prices[size] || 35;
+      cart.push({ id: p.id, name: p.name, sizeLabel: label, price });
+      updateCartUI();
+      playCrunchSound(false);
+      showToast(`Agregaste ${p.name} (${label})`);
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cartCountBadge');
+      if (badge) badge.textContent = String(cart.length);
+      const list = document.getElementById('cartItemsList');
+      const totalEl = document.getElementById('cartTotal');
+      if (!list || !totalEl) return;
+      if (!cart.length) {
+        list.innerHTML = '<p class="text-xs text-choco/60 py-2">Tu carrito está vacío.</p>';
+        totalEl.textContent = '$0';
+        return;
+      }
+      let total = 0;
+      list.innerHTML = cart.map((item, i) => {
+        total += Number(item.price) || 0;
+        return `
+          <div class="flex items-center justify-between bg-dough/50 px-3 py-2 rounded-xl border border-choco/15">
+            <div>
+              <p class="font-bold text-xs">${escapeHtml(item.name)}</p>
+              <p class="text-[11px] text-choco/70">${escapeHtml(item.sizeLabel)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold">$${Number(item.price) || 0}</span>
+              <button type="button" onclick="removeFromCart(${i})" class="text-berry font-bold text-xs">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      totalEl.textContent = `$${total}`;
+    }
+
+    function toggleDeliveryAddress() {
+      const type = document.querySelector('input[name="deliveryType"]:checked')?.value || 'recoger';
+      const wrap = document.getElementById('deliveryAddressWrap');
+      const input = document.getElementById('orderDeliveryAddress');
+      if (!wrap || !input) return;
+      if (type === 'envio') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+      }
+    }
+
+    function openCartModal() {
+      const mem = loadCustomerMemory();
+      if (mem) {
+        const nameEl = document.getElementById('orderCustomerName');
+        const contactEl = document.getElementById('orderCustomerContact');
+        const addrEl = document.getElementById('orderDeliveryAddress');
+        if (nameEl && !nameEl.value) nameEl.value = mem.name || '';
+        if (contactEl && !contactEl.value) contactEl.value = mem.contact || '';
+        if (addrEl && !addrEl.value) addrEl.value = mem.address || '';
+        const radio = document.querySelector(`input[name="deliveryType"][value="${mem.deliveryType === 'envio' ? 'envio' : 'recoger'}"]`);
+        if (radio) radio.checked = true;
+      }
+      toggleDeliveryAddress();
+      updateCartUI();
+      document.getElementById('orderFallbackBox').classList.add('hidden');
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cartModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function copyOrderSummary() {
+      const txt = document.getElementById('orderSummaryText').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Pedido copiado');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function getCookieRemainingRatio() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 220;
+      canvas.height = 220;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.arc(110, 110, 92, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      bites.forEach(b => {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      const data = ctx.getImageData(0, 0, 220, 220).data;
+      let left = 0;
+      const total = Math.PI * 92 * 92;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 128) left++;
+      }
+      return left / total;
+    }
+
+    function spawnCrumbs(originX, originY, colors, count) {
+      try {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'crumb-particle';
+          const size = 5 + Math.random() * 7;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 35 + Math.random() * 90;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.left = `${originX}px`;
+          el.style.top = `${originY}px`;
+          el.style.background = colors[i % colors.length];
+          el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--ty', `${Math.sin(angle) * dist - 20}px`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 700);
+        }
+      } catch (e) {}
+    }
+
+    function playCrunchSound(isVictory) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isVictory ? 'triangle' : 'square';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(isVictory ? 523.25 : 220, now);
+        osc.frequency.exponentialRampToValueAtTime(isVictory ? 783.99 : 110, now + (isVictory ? 0.25 : 0.08));
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isVictory ? 0.3 : 0.1));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + (isVictory ? 0.32 : 0.11));
+      } catch (e) {}
+    }
+
+    function toggleSoundEffects() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sonidos activados' : 'Sonidos silenciados');
+    }
+
+    function toggleClientChat() {
+      const modal = document.getElementById('clientChatModal');
+      if (!modal) return;
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      ensureClientStateArrays();
+      const box = document.getElementById('clientChatMessages');
+      if (!box) return;
+      box.innerHTML = state.chatMessages.map(m => {
+        const isAi = m.sender === 'ai';
+        const isOwner = m.sender === 'owner';
+        return `
+          <div class="flex ${isAi ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[85%] rounded-2xl px-3 py-2 ${isAi ? 'bg-dough text-choco' : isOwner ? 'bg-caramel text-cream' : 'bg-choco text-cream'}">
+              <span class="block text-[10px] font-bold opacity-75 mb-0.5">${isAi ? 'IA Chema' : isOwner ? 'Chema' : escapeHtml(m.name || 'Tú')}</span>
+              <p class="whitespace-pre-wrap">${escapeHtml(m.text)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendOrder(ev) {
+      ev.preventDefault();
+      if (!cart.length) {
+        showToast('Agrega al menos una galleta primero');
+        return;
+      }
+      ensureClientStateArrays();
+      const name = document.getElementById('orderCustomerName').value.trim();
+      const contact = document.getElementById('orderCustomerContact').value.trim();
+      const deliveryType = document.querySelector('input[name="deliveryType"]:checked')?.value || 'recoger';
+      const address = deliveryType === 'envio' ? document.getElementById('orderDeliveryAddress').value.trim() : '';
+      const notes = document.getElementById('orderNotes').value.trim();
+      const total = cart.reduce((s, x) => s + (Number(x.price) || 0), 0);
+      const itemsText = cart.map(x => `- ${x.name} (${x.sizeLabel}): $${x.price}`).join('\n');
+      const deliveryText = deliveryType === 'envio' ? `Envío (${address})` : 'Recoger';
+
+      const newOrder = {
+        id: 'ord_' + Date.now(),
+        customer: name,
+        contact,
+        deliveryType,
+        address,
+        notes: notes || 'Ninguna',
+        items: cart.map(x => ({ ...x })),
+        total,
+        status: 'Pendiente',
+        createdAt: new Date().toLocaleString('es-MX'),
+      };
+
+      state.orders = mergeOrderLists([newOrder], state.orders);
+      try {
+        const rawBackup = localStorage.getItem('chema_galletas_orders_backup_v1');
+        const backupArr = rawBackup ? JSON.parse(rawBackup) : [];
+        localStorage.setItem('chema_galletas_orders_backup_v1', JSON.stringify(mergeOrderLists([newOrder], backupArr)));
+      } catch (e) {}
+
+      saveCustomerMemory(name, contact, deliveryType, address);
+      saveState();
+
+      const summary = `Cliente: ${name}\nContacto: ${contact}\nEntrega: ${deliveryText}\n\nProductos:\n${itemsText}\n\nTotal: $${total}\nNotas: ${notes || 'Ninguna'}`;
+      document.getElementById('orderSummaryText').textContent = summary;
+      document.getElementById('orderFallbackBox').classList.remove('hidden');
+
+      spawnCrumbs(window.innerWidth / 2, window.innerHeight / 2, ['#D64545', '#F4C430', '#2E7D5B', '#C8762E'], 32);
+      playCrunchSound(true);
+
+      cart = [];
+      updateCartUI();
+      document.getElementById('orderNotes').value = '';
+      showToast('¡Pedido enviado!');
+    }
+
+    function setReviewRating(val) {
+      currentRating = val;
+      document.querySelectorAll('#reviewStarsInput button').forEach(btn => {
+        const s = Number(btn.getAttribute('data-star'));
+        btn.style.opacity = s <= val ? '1' : '0.3';
+      });
+    }
+
+    function biteCookieMascot(ev) {
+      const svg = document.getElementById('cookieMascotSvg');
+      const rect = svg.getBoundingClientRect();
+      const cx = ((ev.clientX - rect.left) / rect.width) * 220;
+      const cy = ((ev.clientY - rect.top) / rect.height) * 220;
+      const group = document.getElementById('cookieBitesGroup');
+      const baseAngle = Math.random() * Math.PI * 2;
+
+      svg.classList.remove('cookie-squish');
+      void svg.offsetWidth;
+      svg.classList.add('cookie-squish');
+      spawnCrumbs(ev.clientX, ev.clientY, ['#DC9852', '#E8AE68', '#3E2114', '#F6E4C8'], 12);
+      playCrunchSound(false);
+
+      biteCombo += 1;
+      const comboBadge = document.getElementById('biteComboBadge');
+      if (comboBadge) {
+        comboBadge.textContent = `${biteCombo}x`;
+        comboBadge.classList.remove('hidden', 'combo-pop');
+        void comboBadge.offsetWidth;
+        comboBadge.classList.add('combo-pop');
+      }
+      clearTimeout(comboResetTimer);
+      comboResetTimer = setTimeout(() => {
+        biteCombo = 0;
+        if (comboBadge) comboBadge.classList.add('hidden');
+      }, 1500);
+
+      const toothOffsets = [
+        { d: 0, a: 0, r: 29 },
+        { d: 20, a: -0.9, r: 22 },
+        { d: 20, a: 0.9, r: 22 },
+        { d: 34, a: -1.35, r: 16 },
+        { d: 34, a: 1.35, r: 16 },
+      ];
+
+      toothOffsets.forEach(t => {
+        const bx = cx + Math.cos(baseAngle + t.a) * t.d;
+        const by = cy + Math.sin(baseAngle + t.a) * t.d;
+        bites.push({ x: bx, y: by, r: t.r });
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', bx.toFixed(1));
+        c.setAttribute('cy', by.toFixed(1));
+        c.setAttribute('r', String(t.r));
+        c.setAttribute('fill', 'black');
+        group.appendChild(c);
+      });
+
+      const ratio = getCookieRemainingRatio();
+      const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+      document.getElementById('cookiePercentText').textContent = `${pct}%`;
+      document.getElementById('cookieProgressBar').style.width = `${pct}%`;
+
+      if (ratio <= 0.06) {
+        document.getElementById('cookiePercentText').textContent = '0%';
+        document.getElementById('cookieProgressBar').style.width = '0%';
+        document.getElementById('cookieFinishedMsg').classList.remove('hidden');
+        document.getElementById('biteHintText').textContent = '¡Ya no queda ni una migaja! 😋';
+        playCrunchSound(true);
+        spawnCrumbs(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#D64545', '#F4C430', '#2E7D5B', '#C8762E'], 28);
+      } else if (pct > 65) {
+        document.getElementById('biteHintText').textContent = '¡Ñam! Buena mordida 😋';
+      } else if (pct > 30) {
+        document.getElementById('biteHintText').textContent = '¡Vas a la mitad, sigue mordiendo!';
+      } else {
+        document.getElementById('biteHintText').textContent = '¡Ya casi te la acabas! 🔥';
+      }
+    }
+
+    function resetCookieMascot() {
+      bites = [];
+      document.getElementById('cookieBitesGroup').innerHTML = '';
+      const layer = document.getElementById('cookieMaskedLayer');
+      layer.removeAttribute('mask');
+      void layer.getBBox();
+      layer.setAttribute('mask', 'url(#cookieBiteMask)');
+      document.getElementById('cookieFinishedMsg').classList.add('hidden');
+      document.getElementById('biteHintText').textContent = '¡Dale clic para darle una mordida!';
+      document.getElementById('cookiePercentText').textContent = '100%';
+      document.getElementById('cookieProgressBar').style.width = '100%';
+    }
+
+    function renderReviews() {
+      const reviews = state.reviews || [];
+      const limit = 8;
+      const visible = showAllReviews ? reviews : reviews.slice(0, limit);
+      document.getElementById('reviewsList').innerHTML = visible.map(r => `
+        <div class="retro-card p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-choco">${escapeHtml(r.name)}</span>
+            <span class="text-sm">${'⭐'.repeat(Number(r.rating) || 5)}</span>
+          </div>
+          <p class="text-sm text-choco/80">${escapeHtml(r.comment)}</p>
+        </div>
+      `).join('');
+
+      const wrap = document.getElementById('reviewsToggleWrap');
+      const btn = document.getElementById('reviewsToggleBtn');
+      if (wrap && btn) {
+        if (reviews.length > limit) {
+          wrap.classList.remove('hidden');
+          const rest = reviews.length - limit;
+          btn.textContent = showAllReviews ? 'Mostrar menos reseñas' : `Ver más reseñas (${rest} más)`;
+        } else {
+          wrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleShowAllReviews() {
+      showAllReviews = !showAllReviews;
+      renderReviews();
+    }
+
+    function submitReview(ev) {
+      ev.preventDefault();
+      ensureClientStateArrays();
+      state.reviews.unshift({
+        name: document.getElementById('reviewName').value.trim(),
+        rating: currentRating,
+        comment: document.getElementById('reviewComment').value.trim(),
+      });
+      saveState();
+      renderReviews();
+      ev.target.reset();
+      setReviewRating(5);
+      showToast('¡Gracias por tu opinión!');
+    }
+
+    async function sendClientChat(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('clientChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      ensureClientStateArrays();
+      state.chatMessages.push({ sender: 'user', text });
+      saveState();
+      renderChatMessages();
+
+      const q = text.toLowerCase();
+      const activeFlavors = (state.products || []).filter(p => p.available !== false).map(p => p.name).join(', ');
+      const pricesTxt = `1 pza $${state.prices.single}, Caja 4 $${state.prices.box4}, Caja 8 $${state.prices.box8}`;
+      let reply = q.includes('precio') || q.includes('cuesta')
+        ? `Nuestros precios son: ${pricesTxt}.`
+        : q.includes('sabor') || q.includes('menu') || q.includes('menú')
+          ? `Hoy tenemos: ${activeFlavors}. Precios: ${pricesTxt}.`
+          : `¡Listo! Ya guardé tu mensaje para Chema. Precios: ${pricesTxt}.`;
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            systemInstruction: {
+              parts: [{ text: `Eres el asistente de Galletas Chema. Responde breve y amable en español de México. Sabores: ${activeFlavors}. Precios: ${pricesTxt}.` }],
+            },
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiText && aiText.trim()) reply = aiText.trim();
+        }
+      } catch (e) {}
+
+      state.chatMessages.push({ sender: 'ai', text: reply });
+      saveState();
+      renderChatMessages();
+    }
+
+    window.onload = function () {
+      setReviewRating(5);
+      applySiteTexts();
+      renderMenu();
+      updateCartUI();
+      renderReviews();
+      renderChatMessages();
+    };
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key !== STORAGE_KEY) return;
+      state = loadState();
+      ensureClientStateArrays();
+      applySiteTexts();
+      renderMenu();
+      renderReviews();
+      renderChatMessages();
+    });
+
+    if (liveChannel) {
+      liveChannel.onmessage = (ev) => {
+        if (ev?.data?.type === 'STATE_UPDATED') {
+          if (ev.data.state && typeof window.applyCloudState === 'function') {
+            window.applyCloudState(ev.data.state);
+            return;
+          }
+          state = loadState();
+          ensureClientStateArrays();
+          applySiteTexts();
+          renderMenu();
+          renderReviews();
+          renderChatMessages();
+        }
+      };
+    }
+  </script>
+</body>
+</html>
