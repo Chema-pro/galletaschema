@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Chema (Privado)</title>
+  <meta name="theme-color" content="#3E2114" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF8EE',
+            dough: '#F6E4C8',
+            choco: '#3E2114',
+            caramel: '#C8762E',
+            berry: '#D64545',
+            mint: '#2E7D5B',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F6E4C8;
+      color: #3E2114;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .retro-card {
+      background: #FFFDF9;
+      border: 3px solid #3E2114;
+      border-radius: 1.5rem;
+      box-shadow: 6px 6px 0px #3E2114;
+    }
+    .retro-btn {
+      border: 2.5px solid #3E2114;
+      box-shadow: 3px 3px 0px #3E2114;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .retro-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #3E2114; }
+    .retro-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #3E2114; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex flex-col items-center">
+
+  <!-- Pantalla de Login Privada -->
+  <div id="loginScreen" class="retro-card max-w-sm w-full p-6 space-y-4 text-center mt-10">
+    <div class="w-14 h-14 mx-auto rounded-full bg-choco text-cream flex items-center justify-center font-display font-bold text-2xl border-2 border-caramel">
+      C
+    </div>
+    <div>
+      <h1 class="font-display font-bold text-2xl text-choco">Panel de Chema</h1>
+      <p class="text-xs text-choco/70 mt-1">Archivo privado — los clientes no ven esto.</p>
+    </div>
+    <form onsubmit="unlockAdmin(event)" class="space-y-3">
+      <input id="adminLoginPass" type="password" required placeholder="Contraseña" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-choco/30 bg-white text-sm text-center focus:outline-none focus:border-caramel" />
+      <p id="adminLoginError" class="hidden text-xs font-bold text-berry">Contraseña incorrecta.</p>
+      <button type="submit" class="retro-btn w-full py-2.5 rounded-full bg-caramel text-cream font-display font-bold text-sm">
+        Entrar
+      </button>
+    </form>
+  </div>
+
+  <!-- Contenido del Panel -->
+  <div id="adminDashboard" class="hidden max-w-3xl w-full space-y-6">
+    <header class="retro-card p-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-display font-bold text-2xl text-choco">Panel de Chema</h1>
+        <p class="text-xs text-choco/70">Edita tu página sin que los clientes vean el panel.</p>
+      </div>
+      <div class="flex gap-2">
+        <span id="adminSyncBadge" class="px-3 py-2 rounded-full bg-dough border-2 border-choco/30 font-display font-bold text-xs">
+          Local
+        </span>
+        <a href="index.html" target="_blank" class="retro-btn px-4 py-2 rounded-full bg-dough text-choco font-display font-bold text-xs">
+          Ver sitio de clientes
+        </a>
+        <button type="button" onclick="logoutAdmin()" class="retro-btn px-4 py-2 rounded-full bg-choco text-cream font-display font-bold text-xs">
+          Salir
+        </button>
+      </div>
+    </header>
+
+    <!-- Textos y Precios -->
+    <section class="retro-card p-6 space-y-4">
+      <h2 class="font-display font-bold text-xl">Textos y Precios</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Contraseña del Panel</label>
+          <input id="ownerAdminPinInput" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Etiqueta superior</label>
+          <input id="ownerHeroBadge" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+        </div>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-xs font-bold">Título principal</label>
+        <input id="ownerHeroTitle" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm" />
+        <label class="block text-xs font-bold">Subtítulo</label>
+        <textarea id="ownerHeroSubtitle" rows="2" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-sm"></textarea>
+      </div>
+      <div class="grid grid-cols-3 gap-3 text-xs">
+        <div><label class="block font-bold mb-1">Individual</label><input id="priceSingle" type="number" class="w-full px-2.5 py-2 rounded-xl border-2 border-choco/30 bg-white" /></div>
+        <div><label class="block font-bold mb-1">Caja 4</label><input id="priceBox4" type="number" class="w-full px-2.5 py-2 rounded-xl border-2 border-choco/30 bg-white" /></div>
+        <div><label class="block font-bold mb-1">Caja 8</label><input id="priceBox8" type="number" class="w-full px-2.5 py-2 rounded-xl border-2 border-choco/30 bg-white" /></div>
+      </div>
+      <button type="button" onclick="saveAdminChanges()" class="retro-btn px-5 py-2.5 rounded-full bg-mint text-cream font-display font-bold text-sm">
+        Guardar cambios
+      </button>
+    </section>
+
+    <!-- Sabores -->
+    <section class="retro-card p-6 space-y-4">
+      <h2 class="font-display font-bold text-xl">Sabores del menú</h2>
+      <div id="ownerProductsList" class="space-y-2"></div>
+      <div class="bg-dough/60 border-2 border-choco/20 rounded-2xl p-4 space-y-3">
+        <h3 class="font-display font-bold text-sm">+ Agregar nuevo sabor</h3>
+        <div class="grid sm:grid-cols-2 gap-2">
+          <input id="newProdName" type="text" placeholder="Nombre (ej. Red Velvet)" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-xs" />
+          <input id="newProdBadge" type="text" placeholder="Etiqueta (ej. Nueva)" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-xs" />
+        </div>
+        <textarea id="newProdDesc" rows="2" placeholder="Descripción corta" class="w-full px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-xs"></textarea>
+        <div class="flex flex-wrap gap-3 text-xs">
+          <label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border"><span>Chispa 1</span><input id="newProdColor1" type="color" value="#3E2114" class="w-6 h-6" /></label>
+          <label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border"><span>Chispa 2</span><input id="newProdColor2" type="color" value="#D64545" class="w-6 h-6" /></label>
+          <label class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border"><span>Chispa 3</span><input id="newProdColor3" type="color" value="#F4C430" class="w-6 h-6" /></label>
+        </div>
+        <button type="button" onclick="addProduct()" class="retro-btn px-4 py-2 rounded-full bg-caramel text-cream font-display font-bold text-xs">
+          Agregar sabor
+        </button>
+      </div>
+    </section>
+
+    <!-- Pedidos -->
+    <section class="retro-card p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl">Pedidos recibidos</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="refreshOrdersFromStorage()" class="px-2.5 py-0.5 rounded-full bg-dough border border-choco/30 text-xs font-bold">Actualizar</button>
+          <span id="ownerOrdersCount" class="px-2.5 py-0.5 rounded-full bg-caramel text-cream text-xs font-bold">0</span>
+        </div>
+      </div>
+      <div id="ownerOrdersList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </section>
+
+    <!-- Reseñas -->
+    <section class="retro-card p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl">Reseñas de clientes</h2>
+        <span id="ownerReviewsCount" class="px-2.5 py-0.5 rounded-full bg-choco text-cream text-xs font-bold">0</span>
+      </div>
+      <p class="text-xs text-choco/70">Elimina aquí cualquier comentario inadecuado para que desaparezca de la página de clientes.</p>
+      <div id="ownerReviewsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </section>
+
+    <!-- Chat -->
+    <section class="retro-card p-6 space-y-3">
+      <h2 class="font-display font-bold text-xl">Chat con clientes</h2>
+      <div id="ownerChatMessages" class="bg-white border-2 border-choco/20 rounded-2xl p-3 h-48 overflow-y-auto space-y-2 text-xs"></div>
+      <form onsubmit="sendOwnerChat(event)" class="flex gap-2">
+        <input id="ownerChatInput" type="text" required placeholder="Responde como Chema..." class="flex-1 px-3 py-2 rounded-xl border-2 border-choco/30 bg-white text-xs" />
+        <button type="submit" class="retro-btn px-4 py-2 rounded-xl bg-choco text-cream font-display font-bold text-xs">Enviar</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-choco text-cream font-display font-semibold text-sm px-5 py-2.5 rounded-full border-2 border-dough shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__chemaCloud = { enabled: false, ready: false, db: null, ref: null, user: null, save: null, pull: null };
+
+    async function initCloudSync() {
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyAgJD6eHTZjRYDRSWiBlaMfAQYDN9_zrGY",
+          authDomain: "galletas-chema.firebaseapp.com",
+          projectId: "galletas-chema",
+          storageBucket: "galletas-chema.firebasestorage.app",
+          messagingSenderId: "586646863605",
+          appId: "1:586646863605:web:828a240c6427dd6f754fbc",
+          measurementId: "G-W24MNS05YE"
+        };
+        const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'galletas-chema';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        if (!auth.currentUser) return;
+
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'chema_galletas', 'main');
+        window.__chemaCloud = {
+          enabled: true,
+          ready: true,
+          db,
+          ref,
+          user: auth.currentUser,
+          save: async (payload) => {
+            if (!auth.currentUser) return;
+            await setDoc(ref, { ...payload, updatedAt: Date.now() }, { merge: true });
+          },
+          pull: async () => {
+            if (!auth.currentUser) return null;
+            const snap = await getDoc(ref);
+            return snap.exists() ? snap.data() : null;
+          },
+        };
+
+        const remoteInitial = await window.__chemaCloud.pull();
+        if (remoteInitial && typeof window.applyCloudState === 'function') {
+          window.applyCloudState(remoteInitial);
+        } else if (typeof window.getLocalStateForCloud === 'function') {
+          await window.__chemaCloud.save(window.getLocalStateForCloud());
+        }
+        const badge = document.getElementById('adminSyncBadge');
+        if (badge) {
+          badge.textContent = 'Nube ON';
+          badge.className = 'px-3 py-2 rounded-full bg-mint/15 border-2 border-mint/40 font-display font-bold text-xs text-mint';
+        }
+
+        onSnapshot(ref, (snap) => {
+          if (!snap.exists()) return;
+          if (typeof window.applyCloudState === 'function') {
+            window.applyCloudState(snap.data());
+          }
+        }, (err) => {
+          console.warn('Cloud onSnapshot error:', err);
+        });
+      } catch (e) {
+        console.warn('Cloud sync fallback to local:', e);
+      }
+    }
+
+    initCloudSync();
+  </script>
+
+  <script>
+    const STORAGE_KEY = 'chema_galletas_shared_v1';
+    const CHANNEL_NAME = 'chema_galletas_live_sync_v1';
+    const liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(CHANNEL_NAME) : null;
+    const DEFAULT_STATE = {
+      adminPin: 'chema2026',
+      prices: { single: 35, box4: 130, box8: 250 },
+      texts: {
+        heroBadge: 'Horneadas hoy mismo',
+        heroTitle: 'Las galletas más suaves y chocolatadas de la ciudad.',
+        heroSubtitle: 'Crujientes por fuera, suavecitas por dentro y cargadas de chispas de chocolate real. ¡Pide las tuyas antes de que se acaben!',
+      },
+      products: [
+        { id: 'clasica', name: 'Clásica de Chispas', badge: 'Favorita', description: 'Nuestra receta original con mantequilla dorada y chispas de chocolate semiamargo.', chipColors: ['#3E2114', '#5A301D'], available: true },
+        { id: 'mms', name: 'Edición M&M\'s', badge: 'Popular', description: 'Masa suave de vainilla rellena de chispas de colores crujientes.', chipColors: ['#D64545', '#F4C430', '#2E7D5B', '#2563EB'], available: true },
+        { id: 'mixta', name: 'Caja Mixta Chema', badge: 'Para compartir', description: 'Combina nuestras clásicas de chispas y edición M&M\'s en una sola caja.', chipColors: ['#3E2114', '#D64545', '#F4C430'], available: true },
+      ],
+      reviews: [
+        { name: 'Valeria M.', rating: 5, comment: 'Están increíbles, llegan calientitas y súper suaves por dentro.' },
+        { name: 'Diego R.', rating: 5, comment: 'La de M&M\'s es mi favorita, siempre pido caja de 4.' },
+      ],
+      orders: [],
+      chatMessages: [
+        { sender: 'ai', text: '¡Hola! Soy el asistente de Galletas Chema 🍪 Pregúntame por sabores, precios o déjame tu petición.' },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...(parsed && typeof parsed === 'object' ? parsed : {}),
+          prices: { ...DEFAULT_STATE.prices, ...(parsed?.prices || {}) },
+          texts: { ...DEFAULT_STATE.texts, ...(parsed?.texts || {}) },
+          products: Array.isArray(parsed?.products) ? parsed.products : DEFAULT_STATE.products,
+          reviews: Array.isArray(parsed?.reviews) ? parsed.reviews : DEFAULT_STATE.reviews,
+          orders: Array.isArray(parsed?.orders) ? parsed.orders : DEFAULT_STATE.orders,
+          chatMessages: Array.isArray(parsed?.chatMessages) ? parsed.chatMessages : DEFAULT_STATE.chatMessages,
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    let _isApplyingCloud = false;
+
+    function mergeOrderLists(aList, bList) {
+      const map = new Map();
+      [...(Array.isArray(aList) ? aList : []), ...(Array.isArray(bList) ? bList : [])].forEach(o => {
+        if (!o) return;
+        const key = o.id || `${o.customer || ''}_${o.createdAt || ''}_${o.total || ''}`;
+        if (!map.has(key)) map.set(key, { id: key, ...o });
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = Number(String(a.id || '').replace('ord_', '')) || 0;
+        const tb = Number(String(b.id || '').replace('ord_', '')) || 0;
+        return tb - ta;
+      });
+    }
+
+    window.getLocalStateForCloud = function () {
+      ensureStateArrays();
+      return {
+        adminPin: state.adminPin || 'chema2026',
+        prices: state.prices,
+        texts: state.texts,
+        products: state.products,
+        reviews: state.reviews,
+        orders: state.orders,
+        chatMessages: state.chatMessages,
+      };
+    };
+
+    window.applyCloudState = function (remote) {
+      if (!remote || typeof remote !== 'object') return;
+      _isApplyingCloud = true;
+      try {
+        const prevOrders = state.orders || [];
+        state = {
+          ...state,
+          adminPin: remote.adminPin || state.adminPin || 'chema2026',
+          prices: { ...state.prices, ...(remote.prices || {}) },
+          texts: { ...state.texts, ...(remote.texts || {}) },
+          products: Array.isArray(remote.products) ? remote.products : state.products,
+          reviews: Array.isArray(remote.reviews) ? remote.reviews : state.reviews,
+          orders: mergeOrderLists(remote.orders, prevOrders),
+          chatMessages: Array.isArray(remote.chatMessages) ? remote.chatMessages : state.chatMessages,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const dash = document.getElementById('adminDashboard');
+        if (dash && !dash.classList.contains('hidden')) {
+          renderProducts();
+          renderOrders();
+          renderOwnerReviews();
+          renderChat();
+        }
+      } finally {
+        _isApplyingCloud = false;
+      }
+    };
+
+    function saveState() {
+      try {
+        ensureStateArrays();
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem('chema_galletas_orders_backup_v1', JSON.stringify(state.orders || []));
+        if (liveChannel) {
+          liveChannel.postMessage({ type: 'STATE_UPDATED', state: getLocalStateForCloud(), ts: Date.now() });
+        }
+        if (!_isApplyingCloud && window.__chemaCloud?.enabled && typeof window.__chemaCloud.save === 'function') {
+          window.__chemaCloud.save(window.getLocalStateForCloud()).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function ensureStateArrays() {
+      if (!state || typeof state !== 'object') state = loadState();
+      if (!Array.isArray(state.products)) state.products = [];
+      if (!Array.isArray(state.reviews)) state.reviews = [];
+      if (!Array.isArray(state.orders)) state.orders = [];
+      if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
+      if (!state.prices || typeof state.prices !== 'object') state.prices = { single: 35, box4: 130, box8: 250 };
+      if (!state.texts || typeof state.texts !== 'object') state.texts = { heroBadge: '', heroTitle: '', heroSubtitle: '' };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function unlockAdmin(ev) {
+      ev.preventDefault();
+      const pass = document.getElementById('adminLoginPass').value.trim();
+      const expected = String(state.adminPin || 'chema2026').trim();
+      if (pass !== expected) {
+        document.getElementById('adminLoginError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('adminLoginError').classList.add('hidden');
+      sessionStorage.setItem('chema_admin_panel_unlocked', '1');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      fillForm();
+      renderAllAdmin();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('chema_admin_panel_unlocked');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('adminLoginPass').value = '';
+    }
+
+    function fillForm() {
+      ensureStateArrays();
+      document.getElementById('ownerAdminPinInput').value = state.adminPin || 'chema2026';
+      document.getElementById('ownerHeroBadge').value = state.texts.heroBadge || '';
+      document.getElementById('ownerHeroTitle').value = state.texts.heroTitle || '';
+      document.getElementById('ownerHeroSubtitle').value = state.texts.heroSubtitle || '';
+      document.getElementById('priceSingle').value = state.prices.single;
+      document.getElementById('priceBox4').value = state.prices.box4;
+      document.getElementById('priceBox8').value = state.prices.box8;
+    }
+
+    function saveAdminChanges() {
+      ensureStateArrays();
+      const newPin = document.getElementById('ownerAdminPinInput').value.trim();
+      if (newPin) state.adminPin = newPin;
+      state.texts.heroBadge = document.getElementById('ownerHeroBadge').value.trim();
+      state.texts.heroTitle = document.getElementById('ownerHeroTitle').value.trim();
+      state.texts.heroSubtitle = document.getElementById('ownerHeroSubtitle').value.trim();
+      state.prices.single = Number(document.getElementById('priceSingle').value) || 35;
+      state.prices.box4 = Number(document.getElementById('priceBox4').value) || 130;
+      state.prices.box8 = Number(document.getElementById('priceBox8').value) || 250;
+      saveState();
+      showToast('Cambios guardados');
+    }
+
+    function renderProducts() {
+      const box = document.getElementById('ownerProductsList');
+      if (!box) return;
+      if (!state.products.length) {
+        box.innerHTML = '<p class="text-xs text-choco/60">No hay sabores todavía.</p>';
+        return;
+      }
+      box.innerHTML = state.products.map((p, i) => {
+        const dots = (p.chipColors || ['#3E2114']).map(c => `<span class="w-3 h-3 rounded-full inline-block border border-choco/30" style="background:${escapeHtml(c)}"></span>`).join('');
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border-2 border-choco/20 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-1 shrink-0">${dots}</div>
+              <span class="font-bold truncate">${escapeHtml(p.name)}</span>
+              ${p.available === false ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-berry/15 text-berry font-bold">Pausado</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleProduct(${i})" class="px-2 py-1 rounded-lg border border-choco/25 bg-dough font-bold">
+                ${p.available === false ? 'Activar' : 'Pausar'}
+              </button>
+              <button type="button" onclick="deleteProduct(${i})" class="px-2 py-1 rounded-lg border border-berry/40 bg-berry/10 text-berry font-bold">
+                Quitar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const badge = document.getElementById('newProdBadge').value.trim() || 'Especial';
+      const description = document.getElementById('newProdDesc').value.trim() || 'Deliciosa galleta recién horneada.';
+      if (!name) {
+        showToast('Ponle un nombre al sabor');
+        return;
+      }
+      const c1 = document.getElementById('newProdColor1').value;
+      const c2 = document.getElementById('newProdColor2').value;
+      const c3 = document.getElementById('newProdColor3').value;
+      state.products.push({
+        id: 'prod_' + Date.now(),
+        name,
+        badge,
+        description,
+        chipColors: [c1, c2, c3],
+        available: true,
+      });
+      document.getElementById('newProdName').value = '';
+      document.getElementById('newProdBadge').value = '';
+      document.getElementById('newProdDesc').value = '';
+      saveState();
+      renderProducts();
+      showToast(`Sabor "${name}" agregado`);
+    }
+
+    function toggleProduct(i) {
+      const p = state.products[i];
+      if (!p) return;
+      p.available = p.available === false ? true : false;
+      saveState();
+      renderProducts();
+    }
+
+    function deleteProduct(i) {
+      state.products.splice(i, 1);
+      saveState();
+      renderProducts();
+      showToast('Sabor eliminado');
+    }
+
+    function renderOrders() {
+      const box = document.getElementById('ownerOrdersList');
+      const badge = document.getElementById('ownerOrdersCount');
+      const orders = state.orders || [];
+      if (badge) badge.textContent = String(orders.length);
+      if (!box) return;
+      if (!orders.length) {
+        box.innerHTML = '<p class="text-xs text-choco/60 bg-white p-3 rounded-xl border border-choco/15">Sin pedidos todavía.</p>';
+        return;
+      }
+      box.innerHTML = orders.map((o, i) => {
+        const items = (o.items || []).map(it => `${escapeHtml(it.name)} (${escapeHtml(it.sizeLabel)})`).join(', ');
+        const delivery = o.deliveryType === 'envio' ? `Envío (${escapeHtml(o.address || '')})` : 'Recoger';
+        const isDone = o.status === 'Atendido';
+        return `
+          <div class="bg-white border-2 border-choco/20 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-bold">${escapeHtml(o.customer)} · $${Number(o.total) || 0}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-mint/15 text-mint' : 'bg-caramel/20 text-choco'}">${escapeHtml(o.status || 'Pendiente')}</span>
+            </div>
+            <p class="text-choco/80"><strong>Contacto:</strong> ${escapeHtml(o.contact)}</p>
+            <p class="text-choco/80"><strong>Entrega:</strong> ${delivery}</p>
+            <p class="text-choco/80"><strong>Pedido:</strong> ${items}</p>
+            <p class="text-[11px] text-choco/70">🔔 Recuerda mandar la notificación por OneSignal cuando esté listo.</p>
+            <div class="flex justify-end gap-1.5 pt-1">
+              <button type="button" onclick="toggleOrder(${i})" class="px-2 py-1 rounded-lg bg-dough border border-choco/20 font-bold">
+                ${isDone ? 'Marcar pendiente' : 'Marcar atendido'}
+              </button>
+              <button type="button" onclick="deleteOrder(${i})" class="px-2 py-1 rounded-lg bg-berry/10 border border-berry/30 text-berry font-bold">
+                Borrar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleOrder(i) {
+      const o = state.orders[i];
+      if (!o) return;
+      o.status = o.status === 'Atendido' ? 'Pendiente' : 'Atendido';
+      saveState();
+      renderOrders();
+    }
+
+    function deleteOrder(i) {
+      state.orders.splice(i, 1);
+      saveState();
+      renderOrders();
+      showToast('Pedido eliminado');
+    }
+
+    async function refreshOrdersFromStorage() {
+      if (window.__chemaCloud?.enabled && typeof window.__chemaCloud.pull === 'function') {
+        try {
+          const remote = await window.__chemaCloud.pull();
+          if (remote) window.applyCloudState(remote);
+        } catch (e) {}
+      }
+      const fresh = loadState();
+      const mainOrders = Array.isArray(fresh.orders) ? fresh.orders : [];
+      let backupOrders = [];
+      try {
+        const raw = localStorage.getItem('chema_galletas_orders_backup_v1');
+        if (raw) backupOrders = JSON.parse(raw) || [];
+      } catch (e) {}
+      state.orders = mergeOrderLists(mainOrders, backupOrders);
+      saveState();
+      renderOrders();
+      showToast('Pedidos actualizados');
+    }
+
+    function mergeOrdersIntoState(targetState) {
+      const fresh = loadState();
+      const baseOrders = Array.isArray(targetState.orders) ? targetState.orders : [];
+      const freshOrders = Array.isArray(fresh.orders) ? fresh.orders : [];
+      let backupOrders = [];
+      try {
+        const raw = localStorage.getItem('chema_galletas_orders_backup_v1');
+        if (raw) backupOrders = JSON.parse(raw) || [];
+      } catch (e) {}
+      const map = new Map();
+      [...baseOrders, ...freshOrders, ...backupOrders].forEach(o => {
+        if (!o) return;
+        const key = o.id || `${o.customer || ''}_${o.createdAt || ''}_${o.total || ''}`;
+        if (!map.has(key)) map.set(key, { id: key, ...o });
+      });
+      targetState.orders = Array.from(map.values()).sort((a, b) => {
+        const ta = Number(String(a.id || '').replace('ord_', '')) || 0;
+        const tb = Number(String(b.id || '').replace('ord_', '')) || 0;
+        return tb - ta;
+      });
+    }
+
+    function renderOwnerReviews() {
+      const box = document.getElementById('ownerReviewsList');
+      const badge = document.getElementById('ownerReviewsCount');
+      const reviews = state.reviews || [];
+      if (badge) badge.textContent = String(reviews.length);
+      if (!box) return;
+      if (!reviews.length) {
+        box.innerHTML = '<p class="text-xs text-choco/60 bg-white p-3 rounded-xl border border-choco/15">No hay reseñas todavía.</p>';
+        return;
+      }
+      box.innerHTML = reviews.map((r, i) => `
+        <div class="bg-white border-2 border-choco/20 rounded-xl p-3 text-xs flex items-start justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <p class="font-bold text-choco">${escapeHtml(r.name)} · ${'⭐'.repeat(Number(r.rating) || 5)}</p>
+            <p class="text-choco/80 break-words">${escapeHtml(r.comment)}</p>
+          </div>
+          <button type="button" onclick="deleteReview(${i})" class="px-2.5 py-1 rounded-lg bg-berry/10 border border-berry/30 text-berry font-bold shrink-0">
+            Eliminar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteReview(i) {
+      state.reviews.splice(i, 1);
+      saveState();
+      renderOwnerReviews();
+      showToast('Reseña eliminada');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('ownerChatMessages');
+      if (!box) return;
+      box.innerHTML = (state.chatMessages || []).map(m => {
+        const isOwner = m.sender === 'owner';
+        const isAi = m.sender === 'ai';
+        return `
+          <div class="flex ${isAi ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[85%] rounded-2xl px-3 py-2 ${isAi ? 'bg-dough text-choco' : isOwner ? 'bg-caramel text-cream' : 'bg-choco text-cream'}">
+              <span class="block text-[10px] font-bold opacity-75 mb-0.5">${isAi ? 'IA Chema' : isOwner ? 'Chema' : escapeHtml(m.name || 'Cliente')}</span>
+              <p class="whitespace-pre-wrap">${escapeHtml(m.text)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendOwnerChat(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('ownerChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      state.chatMessages.push({ sender: 'owner', text });
+      saveState();
+      renderChat();
+    }
+
+    function renderAllAdmin() {
+      ensureStateArrays();
+      renderProducts();
+      refreshOrdersFromStorage();
+      renderOwnerReviews();
+      renderChat();
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key !== STORAGE_KEY && ev.key !== 'chema_galletas_orders_backup_v1') return;
+      const dash = document.getElementById('adminDashboard');
+      if (dash && !dash.classList.contains('hidden')) {
+        state = loadState();
+        renderAllAdmin();
+        showToast('¡Nuevo dato sincronizado!');
+      }
+    });
+
+    if (liveChannel) {
+      liveChannel.onmessage = (ev) => {
+        if (ev?.data?.type !== 'STATE_UPDATED') return;
+        const dash = document.getElementById('adminDashboard');
+        if (dash && !dash.classList.contains('hidden')) {
+          if (ev.data.state && typeof window.applyCloudState === 'function') {
+            window.applyCloudState(ev.data.state);
+            return;
+          }
+          state = loadState();
+          renderAllAdmin();
+        }
+      };
+    }
+
+    function bootAdminPanel() {
+      ensureStateArrays();
+      if (sessionStorage.getItem('chema_admin_panel_unlocked') === '1') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        fillForm();
+        renderAllAdmin();
+      }
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      bootAdminPanel();
+    } else {
+      window.addEventListener('DOMContentLoaded', bootAdminPanel, { once: true });
+    }
+  </script>
+</body>
+</html>
